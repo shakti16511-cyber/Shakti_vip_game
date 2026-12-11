@@ -1,10 +1,169 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090b12" />
-    <title>SHAKTI VIP Arcade</title>
-  </head>
-  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHICKEN ROAD - Shakti VIP Game</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0a0a0a;color:#fff;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top h1{font-size:24px}.top h1 span{color:#dc2626}
+.coins{background:#1a1a1a;border:1px solid #d4af37;padding:8px 14px;border-radius:20px;color:#d4af37;font-weight:900}
+.msg{text-align:center;color:#d4af37;font-weight:700;margin:8px 0;min-height:22px}
+.road{background:#5a5a5a;border-radius:14px;height:260px;position:relative;overflow:hidden;border:2px solid #333}
+.foot{position:absolute;left:0;top:0;bottom:0;width:15%;background:#a8a8a8;border-right:3px solid #888;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
+.center-line{position:absolute;left:50%;top:0;bottom:0;width:4px;background:repeating-linear-gradient(#fff 0 20px,transparent 20px 40px)}
+.step{position:absolute;top:42%;width:56px;height:56px;border-radius:50%;background:#333;border:3px solid #222;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;transition:.3s}
+.step.active{background:#d4af37;color:#000;transform:scale(1.1)}
+.chicken{position:absolute;left:16%;top:35%;font-size:52px;transition:.3s;z-index:5}
+.car{position:absolute;top:10%;font-size:44px;animation:carMove 1.2s linear infinite;display:none}
+@keyframes carMove{from{right:-10%}to{right:110%}}
+.now{position:absolute;right:6px;top:8px;background:#000;color:#d4af37;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800}
+.stepinfo{position:absolute;left:10px;bottom:8px;background:#000;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px}
+.gameover{position:absolute;inset:0;background:rgba(0,0,0,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center}
+.gameover h1{color:#ff0000;font-size:44px;font-weight:900;text-shadow:0 0 20px #ff0000}
+.gameover p{margin:6px 0}
+.panel{background:#1a1a1a;border-radius:14px;padding:12px;margin-top:12px;border:1px solid #333}
+.betrow{display:flex;gap:6px}
+.betbox{flex:1;display:flex;align-items:center;background:#333;border-radius:8px;padding:0 8px}
+.betbox button{background:none;border:none;color:#fff;font-size:22px;padding:0 8px}
+.betbox span{flex:1;text-align:center}
+.smallbtn{background:#444;color:#fff;border:none;border-radius:8px;padding:10px 12px;font-weight:700}
+select{width:100%;background:#333;color:#fff;border:none;padding:12px;border-radius:8px;margin-top:8px;font-weight:700;font-size:16px}
+.bigbtn{width:100%;border:none;padding:16px;border-radius:10px;margin-top:8px;font-size:20px;font-weight:900;cursor:pointer}
+.green{background:#22c55e;color:#fff}
+.gold{background:#d4af37;color:#000}
+.grey{background:#333;color:#d4af37;border:1px solid #d4af37}
+.note{color:#aaa;font-size:12px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="top"><h1>CHICKEN<span>2</span>ROAD</h1><div class="coins">💰 <span id="coins">1000</span> INR</div></div>
+<p class="msg" id="msg">GO dabao, jitna chahe aage jao, jab chahe CASHOUT karo 🐔</p>
+
+<div class="road" id="road">
+  <div class="foot">🌳<br>🌳</div>
+  <div class="center-line"></div>
+  <div class="car" id="car">🚗</div>
+  <div id="steps"></div>
+  <div class="chicken" id="chicken">🐔</div>
+  <div class="now">NOW: <span id="nowMulti">1x</span></div>
+  <div class="stepinfo">Step <span id="stepTxt">0</span> • Win: <span id="winTxt">0</span></div>
+  <div class="gameover" id="gameover">
+    <div style="font-size:60px">💥🍗</div>
+    <h1>GAME OVER</h1>
+    <p>Gaadi ne murgi ko uda diya!</p>
+    <p style="color:#d4af37;font-weight:800" id="overTxt"></p>
+    <button class="bigbtn green" onclick="resetGame()" style="width:80%">🔄 FIR SE KHELO</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="betrow">
+    <div class="betbox"><button onclick="changeBet(-1)">−</button><span><span id="betTxt">10</span>.00 INR</span><button onclick="changeBet(1)">+</button></div>
+    <button class="smallbtn" onclick="setBetHalf()">x0.5</button>
+    <button class="smallbtn" onclick="setBetDouble()">x2.0</button>
+  </div>
+  <select id="level"><option>Easy</option><option>Medium</option><option>Hard</option><option>Hardcore</option></select>
+  <button class="bigbtn green" id="playBtn" onclick="startGame()">▶️ Play</button>
+  <div id="playArea" style="display:none">
+    <button class="bigbtn gold" onclick="goStep()">GO ➡️ Aage Jao - <span id="goMulti">1.02x</span></button>
+    <button class="bigbtn green" onclick="cashout()">💰 CASHOUT - <span id="cashTxt">0</span> Coins Lo</button>
+    <p class="note">GO jitni baar chahe dabao, CASHOUT jab chahe dabao</p>
+  </div>
+  <button class="bigbtn grey" id="newBtn" onclick="resetGame()" style="display:none">🔄 Naya Game Khelo</button>
+</div>
+<p class="note">1.02x → 1.18x → 1.37x ... → 100x tak | Shakti VIP Game</p>
+
+<script>
+let coins=1000, bet=10, step=0, playing=false, dead=false, multiplier=1;
+function calcMulti(s){ if(s===0) return 1; return Math.round(1.02*Math.pow(1.16,s-1)*100)/100; }
+function updateUI(){
+  document.getElementById('coins').innerText=coins;
+  document.getElementById('betTxt').innerText=bet;
+  document.getElementById('nowMulti').innerText=multiplier+'x';
+  document.getElementById('stepTxt').innerText=step;
+  document.getElementById('winTxt').innerText=Math.floor(bet*multiplier);
+  document.getElementById('goMulti').innerText=multiplier+'x';
+  document.getElementById('cashTxt').innerText=Math.floor(bet*multiplier);
+  let h=''; for(let i=0;i<5;i++){ let m=calcMulti(step+i); h+=`<div class="step ${i===0?'active':''}" style="left:${20+i*18}%">${m}x</div>`; } document.getElementById('steps').innerHTML=h;
+  document.getElementById('chicken').style.left = (16 + Math.min(step,8)*2) + '%';
+}
+function playSound(type){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(type==='crash'){
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+      o.type='sawtooth'; o.frequency.setValueAtTime(200,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(40,ctx.currentTime+0.5);
+      g.gain.setValueAtTime(0.5,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.6); o.start(); o.stop(ctx.currentTime+0.6);
+    } else if(type==='go'){
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
+      o.type='sine'; o.frequency.setValueAtTime(500,ctx.currentTime); o.frequency.setValueAtTime(800,ctx.currentTime+0.1);
+      g.gain.setValueAtTime(0.2,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15); o.start(); o.stop(ctx.currentTime+0.15);
+    } else if(type==='cash'){
+      [600,800,1000].forEach((f,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(f,ctx.currentTime+i*0.1); g.gain.setValueAtTime(0.25,ctx.currentTime+i*0.1); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+i*0.1+0.2); o.start(ctx.currentTime+i*0.1); o.stop(ctx.currentTime+i*0.1+0.2); });
+    }
+  }catch(e){}
+}
+function changeBet(d){ if(playing) return; bet=Math.max(1,bet+d); updateUI(); }
+function setBetHalf(){ if(playing) return; bet=Math.max(1,Math.floor(bet*0.5)); updateUI(); }
+function setBetDouble(){ if(playing) return; bet=bet*2; updateUI(); }
+function startGame(){
+  if(bet>coins){ document.getElementById('msg').innerText='Coins kam hain!'; return; }
+  coins-=bet; step=0; playing=true; dead=false; multiplier=1.02;
+  document.getElementById('msg').innerText='Shuru! Ab GO dabate jao, CASHOUT jab man kare!';
+  document.getElementById('playBtn').style.display='none';
+  document.getElementById('playArea').style.display='block';
+  document.getElementById('newBtn').style.display='none';
+  document.getElementById('gameover').style.display='none';
+  document.getElementById('chicken').innerText='🐔';
+  document.getElementById('car').style.display='none';
+  updateUI();
+}
+function goStep(){
+  if(!playing||dead) return;
+  let lvl=document.getElementById('level').value;
+  let risk=lvl==='Easy'?0.10:lvl==='Medium'?0.18:lvl==='Hard'?0.25:0.32;
+  if(Math.random()<risk){
+    playSound('crash'); if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    dead=true; playing=false;
+    document.getElementById('chicken').innerText='🍗';
+    document.getElementById('car').style.display='block';
+    document.getElementById('msg').innerText='💥 GAME OVER! Gaadi ne uda diya!';
+    document.getElementById('overTxt').innerText=`Step ${step} pe haar gaye - ${bet} Coins gaye`;
+    document.getElementById('gameover').style.display='flex';
+    document.getElementById('playArea').style.display='none';
+    return;
+  }
+  playSound('go');
+  step++; multiplier=calcMulti(step);
+  document.getElementById('msg').innerText=`Step ${step} - Ab ${multiplier}x hai! GO dabao ya CASHOUT karo`;
+  if(multiplier>=100){ document.getElementById('msg').innerText=`👑 100x HO GAYA! Ab bhi aage ja sakte ho ya CASHOUT karo!`; }
+  updateUI();
+}
+function cashout(){
+  if(!playing && step===0) return; if(dead) return;
+  playSound('cash');
+  let win=Math.floor(bet*multiplier); coins+=win;
+  document.getElementById('msg').innerText=`🎉 CASHOUT HO GAYA! +${win} Coins (${multiplier}x) - Step ${step} pe roke`;
+  playing=false;
+  document.getElementById('playArea').style.display='none';
+  document.getElementById('newBtn').style.display='block';
+  updateUI();
+}
+function resetGame(){
+  step=0; playing=false; dead=false; multiplier=1;
+  document.getElementById('msg').innerText='Naya game - Play dabao';
+  document.getElementById('playBtn').style.display='block';
+  document.getElementById('playArea').style.display='none';
+  document.getElementById('newBtn').style.display='none';
+  document.getElementById('gameover').style.display='none';
+  document.getElementById('chicken').innerText='🐔';
+  document.getElementById('car').style.display='none';
+  updateUI();
+}
+updateUI();
+</script>
+</body>
 </html>
