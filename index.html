@@ -3,84 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHICKEN ROAD - Shakti VIP Game</title>
+<title>CHICKEN ROAD - Shakti VIP</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0a0a0a;color:#fff;padding:12px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.top h1{font-size:24px}.top h1 span{color:#dc2626}
-.coins{background:#1a1a1a;border:1px solid #d4af37;padding:8px 14px;border-radius:20px;color:#d4af37;font-weight:900}
-.msg{text-align:center;color:#d4af37;font-weight:700;margin:8px 0;min-height:22px}
-.road{background:#5a5a5a;border-radius:14px;height:280px;position:relative;overflow:hidden;border:2px solid #333}
-.foot{position:absolute;left:0;top:0;bottom:0;width:15%;background:#a8a8a8;border-right:3px solid #888;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px}
-.center-line{position:absolute;left:50%;top:0;bottom:0;width:4px;background:repeating-linear-gradient(#fff 0 20px,transparent 20px 40px)}
-.step{position:absolute;top:52%;width:56px;height:56px;border-radius:50%;background:#333;border:3px solid #222;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
-.step.active{background:#d4af37;color:#000;transform:scale(1.1)}
-.chicken{position:absolute;left:16%;top:48%;font-size:52px;transition:.3s;z-index:5}
-/* GAADI AB UPAR SE AAYEGI */
-.car-top{position:absolute;left:45%;top:-60px;font-size:52px;z-index:6;display:none;transition:top .4s}
-.car-top.show{display:block;top:10px}
-.car-hit{position:absolute;left:14%;top:38%;font-size:64px;z-index:7;display:none}
-.warning{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#ff0000;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:900;display:none;z-index:8;animation:blink .5s infinite}
+body{background:#111}
+.topbar{background:#222;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.topbar h1{color:#fff;font-size:22px}.topbar h1 span{color:#e11d48;font-size:28px}
+.topbar .bal{color:#fff;font-weight:700}
+.game{position:relative;height:480px;background:#6b6b6b;overflow:hidden}
+.world{position:absolute;inset:0;transition:transform .5s ease}
+.foot{position:absolute;left:0;top:0;bottom:0;width:100%;background:#c8c8c8}
+.bricks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#c8c8c8 0 38px,#b8b8b8 38px 40px)}
+.footpath-line{position:absolute;left:32%;top:0;bottom:0;width:4px;background:#999}
+.tree{position:absolute;font-size:78px;z-index:3}
+.lamp{position:absolute;font-size:64px;z-index:3}
+.road-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 30px,transparent 30px 60px);z-index:1}
+.manhole{position:absolute;top:50%;transform:translateY(-50%);width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#222 70%);border:6px solid #111;box-shadow:0 6px 0 #111, inset 0 0 0 4px #444;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:4}
+.manhole.active{border-color:#facc15;box-shadow:0 0 0 4px #facc15, 0 6px 0 #111}
+.manhole span{font-size:22px;text-shadow:0 2px 0 #000}
+.manhole small{font-size:9px;color:#aaa;letter-spacing:2px}
+/* MURGI - AB YE BHI AAGE BHAGEGI */
+.chicken{position:absolute;left:3%;bottom:90px;font-size:92px;z-index:5;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4));transition:left .5s ease}
+.chicken small{display:block;font-size:11px;background:#000;color:#fff;text-align:center;border-radius:8px;padding:2px}
+.chicken.jump{animation:jump .5s}
+@keyframes jump{0%{bottom:90px}50%{bottom:140px}100%{bottom:90px}}
+.car-top{position:absolute;left:55%;top:-80px;font-size:56px;z-index:6;display:none}
+.car-top.show{display:block;top:10px;transition:top .4s}
+.warning{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#ff0000;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:900;display:none;z-index:9;animation:blink .5s infinite}
 @keyframes blink{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
-.now{position:absolute;right:6px;top:8px;background:#000;color:#d4af37;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800}
-.stepinfo{position:absolute;left:10px;bottom:8px;background:#000;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px}
-.gameover{position:absolute;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center;padding:12px}
-.gameover h1{color:#ff0000;font-size:36px;font-weight:900;text-shadow:0 0 20px #ff0000;line-height:1.1}
-.gameover h2{color:#fff;font-size:20px;margin:8px 0}
-.panel{background:#1a1a1a;border-radius:14px;padding:12px;margin-top:12px;border:1px solid #333}
-.betrow{display:flex;gap:6px}
-.betbox{flex:1;display:flex;align-items:center;background:#333;border-radius:8px;padding:0 8px}
-.betbox button{background:none;border:none;color:#fff;font-size:22px;padding:0 8px}
-.betbox span{flex:1;text-align:center}
-.smallbtn{background:#444;color:#fff;border:none;border-radius:8px;padding:10px 12px;font-weight:700}
-select{width:100%;background:#333;color:#fff;border:none;padding:12px;border-radius:8px;margin-top:8px;font-weight:700;font-size:16px}
-.bigbtn{width:100%;border:none;padding:16px;border-radius:10px;margin-top:8px;font-size:20px;font-weight:900;cursor:pointer}
-.green{background:#22c55e;color:#fff}.gold{background:#d4af37;color:#000}.grey{background:#333;color:#d4af37;border:1px solid #d4af37}
+.now{position:absolute;right:8px;top:8px;background:#000;color:#facc15;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;z-index:9}
+.gameover{position:absolute;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center;padding:14px}
+.gameover h1{color:#ff0000;font-size:36px;font-weight:900;line-height:1.1}
+.gameover h2{color:#fff;font-size:18px;margin:8px 0}
+.panel{background:#222;padding:12px;border-radius:16px 16px 0 0;margin-top:-8px;position:relative;z-index:10}
+.betid{display:flex;justify-content:space-between;color:#ccc;font-size:14px;padding:0 6px 10px}
+.betrow{display:flex;gap:8px}
+.betbox{flex:1;display:flex;align-items:center;background:#444;border-radius:8px;padding:0 6px}
+.betbox button{background:none;border:none;color:#fff;font-size:22px;padding:0 10px}
+.betbox span{flex:1;text-align:center;color:#fff;font-size:16px}
+.smallbtn{background:#444;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700}
+select{width:100%;background:#444;color:#fff;border:none;padding:14px;border-radius:8px;margin-top:8px;font-weight:700;font-size:16px}
+.bigbtn{width:100%;border:none;padding:16px;border-radius:10px;margin-top:8px;font-size:22px;font-weight:900;cursor:pointer}
+.green{background:#22c55e;color:#fff}.gold{background:#facc15;color:#000}
 .note{color:#aaa;font-size:12px;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
-<div class="top"><h1>CHICKEN<span>2</span>ROAD</h1><div class="coins">💰 <span id="coins">1000</span> INR</div></div>
-<p class="msg" id="msg">GO dabao, upar se gaadi aayegi, bach ke 30x tak jao 🐔</p>
-<div class="road" id="road">
-  <div class="foot">🌳<br>🌳</div>
-  <div class="center-line"></div>
+<div class="topbar"><h1>CHICKEN<span>2</span>ROAD <span style="font-size:16px">❓</span></h1><div class="bal"><span id="coins">1000</span> INR ☰</div></div>
+<div class="game">
+  <div class="world" id="world">
+    <div class="foot"><div class="bricks"></div></div>
+    <div class="footpath-line"></div>
+    <div class="tree" style="left:10px;top:10px">🌳</div>
+    <div class="tree" style="left:300px;top:20px">🌳</div>
+    <div class="tree" style="left:600px;top:10px">🌳</div>
+    <div class="tree" style="left:900px;top:15px">🌳</div>
+    <div class="tree" style="left:1200px;top:10px">🌳</div>
+    <div class="lamp" style="left:180px;top:0">💡</div>
+    <div class="lamp" style="left:480px;top:0">💡</div>
+    <div class="lamp" style="left:780px;top:0">💡</div>
+    <div id="holes"></div>
+    <div class="road-line" style="left:70%"></div>
+  </div>
+  <div class="chicken" id="chicken">🐔<small id="chickTxt">START</small></div>
   <div class="warning" id="warning">⚠️ UPAR SE GAADI AA RAHI HAI! ⚠️</div>
   <div class="car-top" id="carTop">🚗</div>
-  <div id="steps"></div>
-  <div class="chicken" id="chicken">🐔</div>
-  <div class="car-hit" id="carHit">🚗💥</div>
-  <div class="now">NOW: <span id="nowMulti">1x</span> • MAX 30x</div>
-  <div class="stepinfo">Step <span id="stepTxt">0</span> • Win: <span id="winTxt">0</span></div>
+  <div class="now">NOW <span id="nowMulti">1x</span> • MAX 30x</div>
   <div class="gameover" id="gameover">
     <div style="font-size:70px">🚗💥🍗</div>
     <h1>🚨 ACCIDENT<br>HO GAYA!</h1>
     <h2>Gaadi ne murgi ko upar se takkar maar di!</h2>
-    <p style="color:#d4af37;font-weight:800" id="overTxt"></p>
-    <p style="color:#aaa;font-size:13px">Murgi ko hospital le jana padega 🚑</p>
+    <p style="color:#facc15;font-weight:800" id="overTxt"></p>
     <button class="bigbtn green" onclick="resetGame()" style="width:85%">🔄 FIR SE KHELO</button>
   </div>
 </div>
 <div class="panel">
+  <div class="betid"><span>Bet ID:</span><span>▼</span></div>
   <div class="betrow">
-    <div class="betbox"><button onclick="changeBet(-1)">−</button><span><span id="betTxt">10</span>.00 INR</span><button onclick="changeBet(1)">+</button></div>
+    <div class="betbox"><button onclick="changeBet(-1)">−</button><span><span id="betTxt">1</span>.00 INR</span><button onclick="changeBet(1)">+</button></div>
     <button class="smallbtn" onclick="setBetHalf()">x0.5</button>
     <button class="smallbtn" onclick="setBetDouble()">x2.0</button>
+    <button class="smallbtn">🗄️</button>
   </div>
   <select id="level"><option>Easy</option><option>Medium</option><option>Hard</option><option>Hardcore</option></select>
-  <button class="bigbtn green" id="playBtn" onclick="startGame()">▶️ Play</button>
+  <button class="bigbtn green" id="playBtn" onclick="startGame()">Play</button>
   <div id="playArea" style="display:none">
     <button class="bigbtn gold" onclick="goStep()">GO ➡️ Aage Jao - <span id="goMulti">1.02x</span></button>
     <button class="bigbtn green" onclick="cashout()">💰 CASHOUT - <span id="cashTxt">0</span> Coins Lo</button>
-    <p class="note">GO jitni baar chahe dabao, CASHOUT jab chahe dabao • MAX 30x</p>
+    <p class="note">Murgi aage bhagegi + Road peeche khiskega • MAX 30x</p>
   </div>
-  <button class="bigbtn grey" id="newBtn" onclick="resetGame()" style="display:none">🔄 Naya Game Khelo</button>
+  <button class="bigbtn gold" id="newBtn" onclick="resetGame()" style="display:none">🔄 Naya Game Khelo</button>
+  <p class="note" id="msg">GO dabao, murgi aage bhagegi, road peeche jayega 🐔 • Step <span id="stepTxt">0</span> • Win <span id="winTxt">0</span></p>
 </div>
-<p class="note">1.02x → 1.50x → 2x → 5x → ... → 30x MAX | Shakti VIP Game</p>
 <script>
-let coins=1000, bet=10, step=0, playing=false, dead=false, multiplier=1;
-// AB MAX 30x - 100x nahi jayega
+let coins=1000, bet=1, step=0, playing=false, dead=false, multiplier=1;
 function calcMulti(s){ if(s===0) return 1; let m=1.02*Math.pow(1.18,s-1); if(m>30) m=30; return Math.round(m*100)/100; }
 function updateUI(){
   document.getElementById('coins').innerText=coins;
@@ -90,83 +106,17 @@ function updateUI(){
   document.getElementById('winTxt').innerText=Math.floor(bet*multiplier);
   document.getElementById('goMulti').innerText=multiplier+'x';
   document.getElementById('cashTxt').innerText=Math.floor(bet*multiplier);
-  let h=''; for(let i=0;i<5;i++){ let m=calcMulti(step+i); h+=`<div class="step ${i===0?'active':''}" style="left:${20+i*18}%">${m}x</div>`; } document.getElementById('steps').innerHTML=h;
-  document.getElementById('chicken').style.left=(16+Math.min(step,8)*2)+'%';
+  document.getElementById('chickTxt').innerText=multiplier+'x';
+  // 1. MURGI AAGE BHAGEGI - left badhega
+  let chickenLeft = 3 + Math.min(step, 8) * 5; // 3% se 43% tak
+  document.getElementById('chicken').style.left = chickenLeft + '%';
+  // 2. ROAD PEECHE KHISEKEGA - world left me jayega, murgi ke aage bhagne ke saath
+  document.getElementById('world').style.transform = `translateX(${-step*80}px)`;
+  // Manhole - murgi ke aage-aage
+  let h=''; for(let i=0;i<10;i++){ let m=calcMulti(i); let left=380+i*160; h+=`<div class="manhole ${i===step?'active':''}" style="left:${left}px"><small>|||||</small><span>${m}x</span><small>|||||</small></div>`; } document.getElementById('holes').innerHTML=h;
 }
 function playSound(t){
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    if(t==='crash'){
-      const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination);
-      o.type='sawtooth'; o.frequency.setValueAtTime(200,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(40,ctx.currentTime+0.6);
-      g.gain.setValueAtTime(0.6,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.8); o.start(); o.stop(ctx.currentTime+0.8);
-      setTimeout(()=>{ const o2=ctx.createOscillator(),g2=ctx.createGain(); o2.connect(g2); g2.connect(ctx.destination); o2.type='square'; o2.frequency.setValueAtTime(900,ctx.currentTime); o2.frequency.setValueAtTime(200,ctx.currentTime+0.2); g2.gain.setValueAtTime(0.3,ctx.currentTime); g2.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.3); o2.start(); o2.stop(ctx.currentTime+0.3); },100);
-    } else if(t==='go'){
-      const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(500,ctx.currentTime); o.frequency.setValueAtTime(800,ctx.currentTime+0.1); g.gain.setValueAtTime(0.2,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15); o.start(); o.stop(ctx.currentTime+0.15);
-    } else if(t==='cash'){
-      [600,800,1000].forEach((f,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(f,ctx.currentTime+i*0.1); g.gain.setValueAtTime(0.25,ctx.currentTime+i*0.1); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+i*0.1+0.2); o.start(ctx.currentTime+i*0.1); o.stop(ctx.currentTime+i*0.1+0.2); });
-    } else if(t==='horn'){
-      const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='square'; o.frequency.setValueAtTime(400,ctx.currentTime); g.gain.setValueAtTime(0.3,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.4); o.start(); o.stop(ctx.currentTime+0.4);
-    }
-  }catch(e){}
-}
-function changeBet(d){ if(playing) return; bet=Math.max(1,bet+d); updateUI(); }
-function setBetHalf(){ if(playing) return; bet=Math.max(1,Math.floor(bet*0.5)); updateUI(); }
-function setBetDouble(){ if(playing) return; bet=bet*2; updateUI(); }
-function startGame(){
-  if(bet>coins){ document.getElementById('msg').innerText='Coins kam hain!'; return; }
-  coins-=bet; step=0; playing=true; dead=false; multiplier=1.02;
-  document.getElementById('msg').innerText='Shuru! Upar dekhte raho, gaadi upar se aayegi!';
-  document.getElementById('playBtn').style.display='none'; document.getElementById('playArea').style.display='block'; document.getElementById('newBtn').style.display='none'; document.getElementById('gameover').style.display='none'; document.getElementById('carHit').style.display='none'; document.getElementById('carTop').classList.remove('show'); document.getElementById('warning').style.display='none';
-  document.getElementById('chicken').innerText='🐔'; updateUI();
-}
-function showCarWarning(){
-  document.getElementById('warning').style.display='block';
-  document.getElementById('carTop').classList.add('show');
-  playSound('horn');
-  setTimeout(()=>{ document.getElementById('warning').style.display='none'; document.getElementById('carTop').classList.remove('show'); },800);
-}
-function goStep(){
-  if(!playing||dead) return;
-  let lvl=document.getElementById('level').value;
-  let risk=lvl==='Easy'?0.10:lvl==='Medium'?0.18:lvl==='Hard'?0.25:0.32;
-  // Har GO pe pehle gaadi upar se dikhegi - pata chalega aa rahi hai
-  showCarWarning();
-  setTimeout(()=>{
-    if(!playing) return;
-    if(Math.random()<risk){
-      playSound('crash'); if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
-      dead=true; playing=false;
-      document.getElementById('chicken').innerText='🍗';
-      document.getElementById('carHit').style.display='block';
-      document.getElementById('carTop').classList.remove('show');
-      document.getElementById('msg').innerText='🚨 ACCIDENT HO GAYA! Gaadi ne upar se uda diya!';
-      document.getElementById('overTxt').innerText=`Step ${step} pe accident hua - ${bet} Coins gaye • ${multiplier}x pe the`;
-      document.getElementById('gameover').style.display='flex';
-      document.getElementById('playArea').style.display='none';
-      return;
-    }
-    playSound('go');
-    step++; multiplier=calcMulti(step);
-    document.getElementById('msg').innerText=`Step ${step} - Bach gaye! Ab ${multiplier}x hai! GO ya CASHOUT?`;
-    if(multiplier>=30){ document.getElementById('msg').innerText=`👑 30x MAX HO GAYA! Ab CASHOUT kar lo!`; }
-    updateUI();
-  },600);
-}
-function cashout(){
-  if(!playing && step===0) return; if(dead) return;
-  playSound('cash');
-  let win=Math.floor(bet*multiplier); coins+=win;
-  document.getElementById('msg').innerText=`🎉 CASHOUT! +${win} Coins (${multiplier}x) - Step ${step} pe roke`;
-  playing=false; document.getElementById('playArea').style.display='none'; document.getElementById('newBtn').style.display='block'; updateUI();
-}
-function resetGame(){
-  step=0; playing=false; dead=false; multiplier=1;
-  document.getElementById('msg').innerText='Naya game - Play dabao';
-  document.getElementById('playBtn').style.display='block'; document.getElementById('playArea').style.display='none'; document.getElementById('newBtn').style.display='none'; document.getElementById('gameover').style.display='none'; document.getElementById('carHit').style.display='none'; document.getElementById('carTop').classList.remove('show'); document.getElementById('warning').style.display='none';
-  document.getElementById('chicken').innerText='🐔'; updateUI();
-}
-updateUI();
-</script>
-</body>
-</html>
+    if(t==='crash'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sawtooth'; o.frequency.setValueAtTime(200,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(40,ctx.currentTime+0.6); g.gain.setValueAtTime(0.6,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.8); o.start(); o.stop(ctx.currentTime+0.8);
+    } else if(t==='go'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(500,ctx.currentTime); o.frequency.setValueAtTime(800,ctx.currentTime+0.1); g.gain.setValueAtTime(0.2,ctx.currentTime); g.gain.exponentialRampToValueAt
