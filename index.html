@@ -1,180 +1,291 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHICKEN ROAD - Shakti VIP</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#111}
-.topbar{background:#222;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
-.topbar h1{color:#fff;font-size:22px}.topbar h1 span{color:#e11d48;font-size:28px}
-.topbar .bal{color:#fff;font-weight:700}
-.game{position:relative;height:480px;background:#6b6b6b;overflow:hidden}
-.world{position:absolute;top:0;left:0;height:100%;width:3000px;transition:transform .5s ease}
-.foot{position:absolute;left:0;top:0;bottom:0;width:100%;background:#c8c8c8}
-.bricks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#c8c8c8 0 38px,#b8b8b8 38px 40px)}
-.footpath-line{position:absolute;left:32%;top:0;bottom:0;width:4px;background:#999}
-.tree{position:absolute;font-size:78px;z-index:3}
-.lamp{position:absolute;font-size:64px;z-index:3}
-.road-line{position:absolute;top:0;bottom:0;width:6px;background:repeating-linear-gradient(#fff 0 30px,transparent 30px 60px)}
-.manhole{position:absolute;top:50%;transform:translateY(-50%);width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#555,#222 70%);border:6px solid #111;box-shadow:0 6px 0 #111, inset 0 0 0 4px #444;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;z-index:4}
-.manhole.active{border-color:#facc15;box-shadow:0 0 0 4px #facc15, 0 6px 0 #111}
-.manhole span{font-size:22px;text-shadow:0 2px 0 #000}
-.manhole small{font-size:9px;color:#aaa;letter-spacing:2px}
-.chicken{position:absolute;bottom:90px;font-size:92px;z-index:5;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4));transition:left .5s ease}
-.chicken small{display:block;font-size:11px;background:#000;color:#fff;text-align:center;border-radius:8px;padding:2px}
-.chicken.jump{animation:jump .5s}
-@keyframes jump{0%{bottom:90px}50%{bottom:140px}100%{bottom:90px}}
-.car-top{position:absolute;left:55%;top:-80px;font-size:56px;z-index:6;display:none}
-.car-top.show{display:block;top:10px;transition:top .4s}
-.warning{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#ff0000;color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:900;display:none;z-index:9;animation:blink .5s infinite}
-@keyframes blink{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
-.now{position:absolute;right:8px;top:8px;background:#000;color:#facc15;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;z-index:9}
-.gameover{position:absolute;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:10;text-align:center;padding:14px}
-.gameover h1{color:#ff0000;font-size:36px;font-weight:900;line-height:1.1}
-.gameover h2{color:#fff;font-size:18px;margin:8px 0}
-.panel{background:#222;padding:12px;border-radius:16px 16px 0 0;margin-top:-8px;position:relative;z-index:10}
-.betid{display:flex;justify-content:space-between;color:#ccc;font-size:14px;padding:0 6px 10px}
-.betrow{display:flex;gap:8px}
-.betbox{flex:1;display:flex;align-items:center;background:#444;border-radius:8px;padding:0 6px}
-.betbox button{background:none;border:none;color:#fff;font-size:22px;padding:0 10px}
-.betbox span{flex:1;text-align:center;color:#fff;font-size:16px}
-.smallbtn{background:#444;color:#fff;border:none;border-radius:8px;padding:12px 14px;font-weight:700}
-select{width:100%;background:#444;color:#fff;border:none;padding:14px;border-radius:8px;margin-top:8px;font-weight:700;font-size:16px}
-.bigbtn{width:100%;border:none;padding:16px;border-radius:10px;margin-top:8px;font-size:22px;font-weight:900;cursor:pointer}
-.green{background:#22c55e;color:#fff}.gold{background:#facc15;color:#000}
-.note{color:#aaa;font-size:12px;text-align:center;margin-top:8px}
-</style>
-</head>
-<body>
-<div class="topbar"><h1>CHICKEN<span>2</span>ROAD <span style="font-size:16px">❓</span></h1><div class="bal"><span id="coins">1000</span> INR ☰</div></div>
-<div class="game">
-  <div class="world" id="world">
-    <div class="foot"><div class="bricks"></div></div>
-    <div class="footpath-line"></div>
-    <div class="tree" style="left:10px;top:10px">🌳</div>
-    <div class="tree" style="left:300px;top:20px">🌳</div>
-    <div class="tree" style="left:600px;top:10px">🌳</div>
-    <div class="tree" style="left:900px;top:15px">🌳</div>
-    <div class="tree" style="left:1200px;top:10px">🌳</div>
-    <div class="tree" style="left:1500px;top:20px">🌳</div>
-    <div class="lamp" style="left:180px;top:0">💡</div>
-    <div class="lamp" style="left:480px;top:0">💡</div>
-    <div class="lamp" style="left:780px;top:0">💡</div>
-    <div class="lamp" style="left:1080px;top:0">💡</div>
-    <div id="holes"></div>
-    <div class="road-line" style="left:70%"></div>
-    <div class="chicken" id="chicken">🐔<small id="chickTxt">START</small></div>
-  </div>
-  <div class="warning" id="warning">⚠️ UPAR SE GAADI AA RAHI HAI! ⚠️</div>
-  <div class="car-top" id="carTop">🚗</div>
-  <div class="now">NOW <span id="nowMulti">1x</span> • MAX 30x</div>
-  <div class="gameover" id="gameover">
-    <div style="font-size:70px">🚗💥🍗</div>
-    <h1>🚨 ACCIDENT<br>HO GAYA!</h1>
-    <h2>Gaadi ne murgi ko upar se takkar maar di!</h2>
-    <p style="color:#facc15;font-weight:800" id="overTxt"></p>
-    <button class="bigbtn green" onclick="resetGame()" style="width:85%">🔄 FIR SE KHELO</button>
-  </div>
-</div>
-<div class="panel">
-  <div class="betid"><span>Bet ID:</span><span>▼</span></div>
-  <div class="betrow">
-    <div class="betbox"><button onclick="changeBet(-1)">−</button><span><span id="betTxt">1</span>.00 INR</span><button onclick="changeBet(1)">+</button></div>
-    <button class="smallbtn" onclick="setBetHalf()">x0.5</button>
-    <button class="smallbtn" onclick="setBetDouble()">x2.0</button>
-    <button class="smallbtn">🗄️</button>
-  </div>
-  <select id="level"><option>Easy</option><option>Medium</option><option>Hard</option><option>Hardcore</option></select>
-  <button class="bigbtn green" id="playBtn" onclick="startGame()">Play</button>
-  <div id="playArea" style="display:none">
-    <button class="bigbtn gold" onclick="goStep()">GO ➡️ Aage Jao - <span id="goMulti">1.02x</span></button>
-    <button class="bigbtn green" onclick="cashout()">💰 CASHOUT - <span id="cashTxt">0</span> Coins Lo</button>
-    <p class="note">Murgi aage bhagegi + Road peeche khiskega • MAX 30x</p>
-  </div>
-  <button class="bigbtn gold" id="newBtn" onclick="resetGame()" style="display:none">🔄 Naya Game Khelo</button>
-  <p class="note" id="msg">GO dabao, murgi aage bhagegi, road peeche jayega 🐔 • Step <span id="stepTxt">0</span> • Win <span id="winTxt">0</span></p>
-</div>
-<script>
-let coins=1000, bet=1, step=0, playing=false, dead=false, multiplier=1;
-function calcMulti(s){ if(s===0) return 1; let m=1.02*Math.pow(1.18,s-1); if(m>30) m=30; return Math.round(m*100)/100; }
-function updateUI(){
-  document.getElementById('coins').innerText=coins;
-  document.getElementById('betTxt').innerText=bet;
-  document.getElementById('nowMulti').innerText=multiplier+'x';
-  document.getElementById('stepTxt').innerText=step;
-  document.getElementById('winTxt').innerText=Math.floor(bet*multiplier);
-  document.getElementById('goMulti').innerText=multiplier+'x';
-  document.getElementById('cashTxt').innerText=Math.floor(bet*multiplier);
-  document.getElementById('chickTxt').innerText=multiplier+'x';
-  // MURGI DUNIYA ME AAGE - har step 160px aage
-  let chickenWorldX = 20 + step * 160;
-  document.getElementById('chicken').style.left = chickenWorldX + 'px';
-  // CAMERA MURGI KE PEECHE - isliye road peeche jata dikhega
-  // Murgi screen pe 60px se 180px tak aage jayegi, fir camera pakad lega
-  let screenX = 60 + Math.min(step, 3) * 40; // 60,100,140,180
-  let camX = chickenWorldX - screenX;
-  if(camX < 0) camX = 0;
-  document.getElementById('world').style.transform = `translateX(${-camX}px)`;
-  let h=''; for(let i=0;i<15;i++){ let m=calcMulti(i); let left=380+i*160; h+=`<div class="manhole ${i===step?'active':''}" style="left:${left}px"><small>|||||</small><span>${m}x</span><small>|||||</small></div>`; } document.getElementById('holes').innerHTML=h;
-}
-function playSound(t){
-  try{
-    const ctx=new (window.AudioContext||window.webkitAudioContext)();
-    if(t==='crash'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sawtooth'; o.frequency.setValueAtTime(200,ctx.currentTime); o.frequency.exponentialRampToValueAtTime(40,ctx.currentTime+0.6); g.gain.setValueAtTime(0.6,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.8); o.start(); o.stop(ctx.currentTime+0.8);
-    } else if(t==='go'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(500,ctx.currentTime); o.frequency.setValueAtTime(800,ctx.currentTime+0.1); g.gain.setValueAtTime(0.2,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.15); o.start(); o.stop(ctx.currentTime+0.15);
-    } else if(t==='cash'){ [600,800,1000].forEach((f,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(f,ctx.currentTime+i*0.1); g.gain.setValueAtTime(0.25,ctx.currentTime+i*0.1); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+i*0.1+0.2); o.start(ctx.currentTime+i*0.1); o.stop(ctx.currentTime+i*0.1+0.2); });
-    } else if(t==='horn'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='square'; o.frequency.setValueAtTime(400,ctx.currentTime); g.gain.setValueAtTime(0.3,ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+0.4); o.start(); o.stop(ctx.currentTime+0.4); }
-  }catch(e){}
-}
-function changeBet(d){ if(playing) return; bet=Math.max(1,bet+d); updateUI(); }
-function setBetHalf(){ if(playing) return; bet=Math.max(1,Math.floor(bet*0.5)); updateUI(); }
-function setBetDouble(){ if(playing) return; bet=bet*2; updateUI(); }
-function startGame(){
-  if(bet>coins){ document.getElementById('msg').innerText='Coins kam hain!'; return; }
-  coins-=bet; step=0; playing=true; dead=false; multiplier=1.02;
-  document.getElementById('msg').innerText='Shuru! Murgi aage bhagegi, road peeche jayega!';
-  document.getElementById('playBtn').style.display='none'; document.getElementById('playArea').style.display='block'; document.getElementById('newBtn').style.display='none'; document.getElementById('gameover').style.display='none'; document.getElementById('carTop').classList.remove('show'); document.getElementById('warning').style.display='none';
-  document.getElementById('chicken').innerHTML='🐔<small>1.02x</small>'; updateUI();
-}
-function goStep(){
-  if(!playing||dead) return;
-  let lvl=document.getElementById('level').value;
-  let risk=lvl==='Easy'?0.10:lvl==='Medium'?0.18:lvl==='Hard'?0.25:0.32;
-  document.getElementById('warning').style.display='block'; document.getElementById('carTop').classList.add('show'); playSound('horn');
-  setTimeout(()=>{
-    document.getElementById('warning').style.display='none'; document.getElementById('carTop').classList.remove('show');
-    if(!playing) return;
-    if(Math.random()<risk){
-      playSound('crash'); if(navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
-      dead=true; playing=false;
-      document.getElementById('chicken').innerHTML='🍗<small>ACCIDENT</small>';
-      document.getElementById('msg').innerText='🚨 ACCIDENT HO GAYA!';
-      document.getElementById('overTxt').innerText=`Step ${step} pe accident hua - ${bet} Coins gaye • ${multiplier}x pe the`;
-      document.getElementById('gameover').style.display='flex'; document.getElementById('playArea').style.display='none'; return;
+
+import React, { useState } from "react";
+
+const CHICKEN_LEVELS = [
+  2, 2.5, 3, 4, 5, 6, 8,
+  10, 12, 15, 18, 20, 25, 30
+];
+
+export default function ChickenGame({
+  coins,
+  setCoins,
+  bet: initialBet = 50
+}) {
+  const [bet, setBet] = useState(initialBet);
+  const [step, setStep] = useState(0);
+  const [active, setActive] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("ready");
+  const [message, setMessage] = useState("START YOUR JOURNEY");
+  const [history, setHistory] = useState([]);
+  const [chickenJump, setChickenJump] = useState(false);
+
+  const multiplier = step > 0
+    ? CHICKEN_LEVELS[step - 1]
+    : 0;
+
+  const payout = Math.floor(bet * multiplier);
+
+  const startGame = () => {
+    const amount = Number(bet);
+
+    if (!Number.isInteger(amount) || amount < 10 || amount > 5000) {
+      setMessage("BET 10 - 5000 COINS");
+      return;
     }
-    playSound('go');
-    let ch=document.getElementById('chicken'); ch.classList.remove('jump'); void ch.offsetWidth; ch.classList.add('jump');
-    step++; multiplier=calcMulti(step);
-    document.getElementById('msg').innerText=`Step ${step} - Murgi aage bhagi! Road peeche gaya! Ab ${multiplier}x hai!`;
-    if(multiplier>=30) document.getElementById('msg').innerText=`👑 30x MAX HO GAYA! Ab CASHOUT kar lo!`;
-    updateUI();
-  },600);
+
+    if (amount > coins) {
+      setMessage("NOT ENOUGH COINS!");
+      return;
+    }
+
+    setCoins(prev => prev - amount);
+    setStep(0);
+    setActive(true);
+    setBusy(false);
+    setStatus("playing");
+    setMessage("CHICKEN IS READY!");
+  };
+
+  const moveForward = () => {
+    if (!active || busy || step >= CHICKEN_LEVELS.length) return;
+
+    setBusy(true);
+    setChickenJump(true);
+
+    setTimeout(() => {
+      const failed = Math.random() < 0.35;
+
+      if (failed) {
+        setActive(false);
+        setStatus("lost");
+        setMessage("OH NO! CHICKEN GOT CAUGHT!");
+
+        setHistory(prev => [
+          {
+            result: "LOST",
+            amount: bet,
+            time: new Date().toLocaleTimeString()
+          },
+          ...prev
+        ]);
+
+        setBusy(false);
+        setChickenJump(false);
+        return;
+      }
+
+      const nextStep = step + 1;
+      setStep(nextStep);
+
+      if (nextStep === CHICKEN_LEVELS.length) {
+        const winAmount = Math.floor(
+          bet * CHICKEN_LEVELS[nextStep - 1]
+        );
+
+        setCoins(prev => prev + winAmount);
+        setActive(false);
+        setStatus("won");
+        setMessage("30X JACKPOT! YOU WON!");
+
+        setHistory(prev => [
+          {
+            result: "WON",
+            amount: winAmount,
+            time: new Date().toLocaleTimeString()
+          },
+          ...prev
+        ]);
+      } else {
+        setMessage("SAFE! KEEP GOING!");
+      }
+
+      setBusy(false);
+      setChickenJump(false);
+    }, 650);
+  };
+
+  const cashOut = () => {
+    if (!active || step === 0 || busy) return;
+
+    const winAmount = Math.floor(bet * multiplier);
+
+    setCoins(prev => prev + winAmount);
+    setActive(false);
+    setStatus("won");
+    setMessage(`YOU WON ${winAmount} COINS!`);
+
+    setHistory(prev => [
+      {
+        result: "WON",
+        amount: winAmount,
+        time: new Date().toLocaleTimeString()
+      },
+      ...prev
+    ]);
+  };
+
+  const resetGame = () => {
+    setStep(0);
+    setActive(false);
+    setBusy(false);
+    setStatus("ready");
+    setMessage("START YOUR JOURNEY");
+  };
+
+  return (
+    <div className="chicken-pro">
+
+      <div className="chicken-header">
+        <div>
+          <span className="chicken-tag">PREMIUM ARCADE</span>
+          <h1>🐔 CHICKEN ROAD</h1>
+          <p>Cross the road. Multiply your rewards.</p>
+        </div>
+
+        <div className="chicken-wallet">
+          <small>YOUR BALANCE</small>
+          <strong>🪙 {coins}</strong>
+        </div>
+      </div>
+
+      <div className="chicken-multiplier">
+        <small>CURRENT MULTIPLIER</small>
+        <strong>{multiplier || "1.00"}X</strong>
+        <span>Potential Win: 🪙 {payout}</span>
+      </div>
+
+      <div className="chicken-road">
+        <div className="road-start">START</div>
+
+        <div className="road-lanes">
+          {CHICKEN_LEVELS.map((value, index) => {
+            const crossed = index < step;
+            const current = index === step && active;
+
+            return (
+              <div
+                className={`road-lane ${
+                  crossed ? "lane-safe" : ""
+                } ${current ? "lane-current" : ""}`}
+                key={index}
+              >
+                <span className="lane-number">
+                  {index + 1}
+                </span>
+
+                <span className="lane-car">
+                  {crossed ? "✅" : "🚗"}
+                </span>
+
+                <strong>{value}X</strong>
+
+                {current && (
+                  <span className="lane-chicken">
+                    🐔
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="road-finish">🏆 FINISH</div>
+      </div>
+
+      <div className={`chicken-message ${status}`}>
+        {message}
+      </div>
+
+      <div className="chicken-controls">
+
+        <label>YOUR BET</label>
+
+        <div className="chicken-bet-row">
+          <button
+            onClick={() => setBet(Math.max(10, Number(bet) - 10))}
+            disabled={active}
+          >−</button>
+
+          <input
+            type="number"
+            min="10"
+            max="5000"
+            value={bet}
+            disabled={active}
+            onChange={e => setBet(e.target.value)}
+          />
+
+          <button
+            onClick={() => setBet(Math.min(5000, Number(bet) + 10))}
+            disabled={active}
+          >+</button>
+        </div>
+
+        <div className="chicken-chips">
+          {[50, 100, 250, 500, 1000].map(value => (
+            <button
+              key={value}
+              disabled={active}
+              onClick={() => setBet(value)}
+            >
+              {value}
+            </button>
+          ))}
+        </div>
+
+        {!active ? (
+          <button
+            className="chicken-start"
+            onClick={startGame}
+            disabled={busy}
+          >
+            🐔 START GAME
+          </button>
+        ) : (
+          <>
+            <button
+              className="chicken-go"
+              onClick={moveForward}
+              disabled={busy}
+            >
+              {busy ? "🐔 MOVING..." : "⬆ AAGE BADHO"}
+            </button>
+
+            <button
+              className="chicken-cashout"
+              onClick={cashOut}
+              disabled={busy || step === 0}
+            >
+              💰 CASH OUT — {payout} COINS
+            </button>
+          </>
+        )}
+
+        {!active && status !== "ready" && (
+          <button className="chicken-reset" onClick={resetGame}>
+            🔄 NEW ROUND
+          </button>
+        )}
+      </div>
+
+      <div className="chicken-history">
+        <h3>RECENT RESULTS</h3>
+
+        {history.slice(0, 5).map((item, index) => (
+          <div className="chicken-history-item" key={index}>
+            <span>{item.time}</span>
+            <strong className={item.result === "WON" ? "won" : "lost"}>
+              {item.result} · {item.amount} COINS
+            </strong>
+          </div>
+        ))}
+
+        {history.length === 0 && (
+          <p>No rounds played yet.</p>
+        )}
+      </div>
+
+    </div>
+  );
 }
-function cashout(){
-  if(!playing && step===0) return; if(dead) return;
-  playSound('cash'); let win=Math.floor(bet*multiplier); coins+=win;
-  document.getElementById('msg').innerText=`🎉 CASHOUT! +${win} Coins (${multiplier}x) - Step ${step} pe roke`;
-  playing=false; document.getElementById('playArea').style.display='none'; document.getElementById('newBtn').style.display='block'; updateUI();
-}
-function resetGame(){
-  step=0; playing=false; dead=false; multiplier=1;
-  document.getElementById('msg').innerText='Naya game - Play dabao';
-  document.getElementById('playBtn').style.display='block'; document.getElementById('playArea').style.display='none'; document.getElementById('newBtn').style.display='none'; document.getElementById('gameover').style.display='none'; document.getElementById('carTop').classList.remove('show'); document.getElementById('warning').style.display='none';
-  document.getElementById('chicken').innerHTML='🐔<small>START</small>'; updateUI();
-}
-updateUI();
-</script>
-</body>
-</html>
